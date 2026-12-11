@@ -118,10 +118,10 @@ $$
 s_{a, f}(t) = \frac{1}{|\mathcal{M}_f|} \sum_{m \in \mathcal{M}_f} \hat{y}_{a, f, m}\!\left(x_{t + L - 1, f}\right)
 $$
 
-The ensemble signal $S_a(t)$ is computed in `walk_forward.py` as the equal-weight average across features flagged `in_ensemble: true` (all features except `day_of_week`):
+The ensemble signal $S_a(t)$ is computed in `walk_forward.py` as an equal-weight average across all valid `(feature, horizon)` pairs for features flagged `in_ensemble: true` (all features except `day_of_week`), matching Section 3.6 of the paper. Equivalently, each per-feature signal is weighted by its horizon count $|\mathcal{M}_f|$ (`3 : 6 : 8 : 8` for month, quarter, half-year, year):
 
 $$
-S_a(t) = \frac{1}{|\mathcal{F}_{\text{ens}}|} \sum_{f \in \mathcal{F}_{\text{ens}}} s_{a, f}(t)
+S_a(t) = \frac{\sum_{f \in \mathcal{F}_{\text{ens}}} |\mathcal{M}_f| \, s_{a, f}(t)}{\sum_{f \in \mathcal{F}_{\text{ens}}} |\mathcal{M}_f|} = \frac{1}{\sum_{f \in \mathcal{F}_{\text{ens}}} |\mathcal{M}_f|} \sum_{f \in \mathcal{F}_{\text{ens}}} \sum_{m \in \mathcal{M}_f} \hat{y}_{a, f, m}\!\left(x_{t + L - 1, f}\right)
 $$
 
 ---
@@ -154,14 +154,20 @@ $$
 h_{a, t} = w_{a, t - L}
 $$
 
-Daily gross return, rebalancing transaction cost ($c_a = \text{tcost\_bps}_a \times 10^{-4}$), and net return on day $t$ are:
+One-way transaction costs $c_{a, t}$ (`tcost_frac`, computed daily in `src/data/cleaner.py`) follow **Table A1** of the paper, combining exchange tick slippage and per-contract USD brokerage commissions as a fraction of active contract notional (using daily `URO` and `BP` prices as $\text{FX}_{a, t}$ for EUR- and GBP-denominated contracts, and $1.0$ for USD contracts):
+
+$$
+c_{a, t} = \frac{\text{slippage\_ticks}_a \cdot \text{tick\_size}_a}{P_{a, t}} + \frac{\text{commission\_usd}_a}{P_{a, t} \cdot \text{point\_value}_a \cdot \text{FX}_{a, t}}
+$$
+
+Daily gross return, rebalancing transaction cost, and net return on day $t$ are:
 
 $$
 R_t^{\text{gross}} = \sum_{a} h_{a, t} \cdot r_{a, t}
 $$
 
 $$
-\text{TC}_t = \sum_{a} \left|h_{a, t} - h_{a, t-1}\right| \cdot c_a
+\text{TC}_t = \sum_{a} \left|h_{a, t} - h_{a, t-1}\right| \cdot c_{a, t}
 $$
 
 $$
@@ -195,5 +201,5 @@ $$
 1. **Universe & Data Source:** 21 liquid global futures sourced from LSEG (`1990–2026`, stitched from `c1`/`c2` settlements) vs. 50 global futures from Commodity Systems Inc. (`1950–2026`).
 2. **Forward Target Normalization & Latency:** Forward targets use `1/m` mean daily volatility-scaled returns starting at $t+1$ (requiring $\ge 80\%$ valid days), with execution latency $L=2$ applied at the portfolio weight level and calendar queries aligned to $x_{t+L-1}$ (vs. paper Eq. 1 scaling by `1/\sqrt{m}` and shifting inside the target).
 3. **Circular Distance Kernel:** Uses shortest circular angular distance in radians so cycle boundaries wrap smoothly (e.g., Dec 31 adjacent to Jan 1), rather than a plain linear difference.
-4. **Horizons, Smoothing & Ensemble:** Valid horizons use $m < P$ comparing trading-day horizons to calendar-day periods (so `day_of_month` includes $m=21$ in addition to 1 and 5); forecasts are averaged per feature and then across ensemble features without an additional $m$-day moving average on forecasts.
-5. **Benchmarks & Roll Costs:** `Carry` uses the `c1`/`c2` spread (rather than the full 1–12 month term structure) and `Momentum` averages four lookback windows (rather than a single 252-day window). Transaction costs charge daily strategy rebalancing turnover `|h_t - h_{t-1}| * c_a` without a separate contract-roll spread fee (sensitivity check: adding explicit roll costs reduces ensemble net Sharpe by ~0.03, or ~0.7%/yr).
+4. **Horizons & Smoothing:** Valid horizons use $m < P$ comparing trading-day horizons to calendar-day periods (so `day_of_month` includes $m=21$ in addition to 1 and 5). Like Section 3.6 of the paper, the ensemble weights all valid `(feature, horizon)` pairs equally (`3 : 6 : 8 : 8`), but omits the paper's additional $m$-day moving-average smoothing on forecasts before sizing.
+5. **Benchmarks & Transaction Costs:** `Carry` uses the `c1`/`c2` spread (rather than the full 1–12 month term structure) and `Momentum` averages four lookback windows (rather than a single 252-day window). Transaction costs implement Table A1 tick slippage and per-contract USD commissions dynamically from daily prices (`NQc2`, which is absent from Table A1, uses CME E-mini NQ specs with ES commission `$5.50` and `2.0` slippage ticks). Daily rebalancing turnover `|h_t - h_{t-1}| * c_{a,t}` is charged without a separate contract-roll spread fee.

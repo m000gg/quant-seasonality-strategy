@@ -1,0 +1,194 @@
+data:
+  start_date: "1990-01-01"
+  end_date: "2026-06-30"
+  fields:
+    - "SETTLE"
+    - "ACVOL_UNS"
+  min_history_years: 10
+  carry_chain_depth: 12
+  vol_ema_span: 40
+
+model:
+  kernel: "gaussian"
+  bandwidth: 0.50
+  latency_days: 2
+  vol_ema_span: 40
+  target_portfolio_vol: 0.20
+  horizons: [1, 5, 21, 42, 63, 84, 105, 126]
+  features:
+    day_of_week:
+      period_days: 5
+      in_ensemble: false
+    day_of_month:
+      period_days: 31
+      in_ensemble: true
+    day_of_quarter:
+      period_days: 92
+      in_ensemble: true
+    day_of_half_year:
+      period_days: 184
+      in_ensemble: true
+    day_of_year:
+      period_days: 366
+      in_ensemble: true
+
+instruments:
+      Agriculture:
+        - ric: "Cc2"
+          name: "Corn"
+          tick_size: 0.25
+          slippage_ticks: 1.0
+          commission_usd: 6.94
+          point_value: 50.0
+          currency: "USD"
+        - ric: "Sc2"
+          name: "Soybeans"
+          tick_size: 0.25
+          slippage_ticks: 3.0
+          commission_usd: 6.94
+          point_value: 50.0
+          currency: "USD"
+        - ric: "Wc2"
+          name: "Wheat"
+          tick_size: 0.25
+          slippage_ticks: 1.0
+          commission_usd: 6.94
+          point_value: 50.0
+          currency: "USD"
+
+      Bond:
+        - ric: "TYc2"
+          name: "US 10Y Note"
+          tick_size: 0.015625
+          slippage_ticks: 1.0
+          commission_usd: 4.54
+          point_value: 1000.0
+          currency: "USD"
+        - ric: "USc2"
+          name: "US 30Y Bond"
+          tick_size: 0.03125
+          slippage_ticks: 1.0
+          commission_usd: 4.64
+          point_value: 1000.0
+          currency: "USD"
+        - ric: "FVc2"
+          name: "US 5Y Note"
+          tick_size: 0.0078125
+          slippage_ticks: 1.0
+          commission_usd: 4.34
+          point_value: 1000.0
+          currency: "USD"
+        - ric: "FGBLc2"
+          name: "Euro-Bund"
+          tick_size: 0.01
+          slippage_ticks: 1.0
+          commission_usd: 3.70
+          point_value: 1000.0
+          currency: "EUR"
+
+      Currency:
+        - ric: "UROc2"
+          name: "EUR/USD"
+          tick_size: 0.00005
+          slippage_ticks: 2.0
+          commission_usd: 6.24
+          point_value: 125000.0
+          currency: "USD"
+        - ric: "JYc2"
+          name: "JPY/USD"
+          tick_size: 0.0000005
+          slippage_ticks: 1.0
+          commission_usd: 6.24
+          point_value: 12500000.0
+          currency: "USD"
+        - ric: "BPc2"
+          name: "GBP/USD"
+          tick_size: 0.0001
+          slippage_ticks: 1.0
+          commission_usd: 6.24
+          point_value: 62500.0
+          currency: "USD"
+        - ric: "ADc2"
+          name: "AUD/USD"
+          tick_size: 0.00005
+          slippage_ticks: 1.0
+          commission_usd: 6.24
+          point_value: 100000.0
+          currency: "USD"
+
+      Energy:
+        - ric: "CLc2"
+          name: "WTI Crude Oil"
+          tick_size: 0.01
+          slippage_ticks: 2.0
+          commission_usd: 6.04
+          point_value: 1000.0
+          currency: "USD"
+        - ric: "NGc2"
+          name: "Natural Gas"
+          tick_size: 0.001
+          slippage_ticks: 3.0
+          commission_usd: 6.04
+          point_value: 10000.0
+          currency: "USD"
+        - ric: "HOc2"
+          name: "Heating Oil"
+          tick_size: 0.0001
+          slippage_ticks: 3.0
+          commission_usd: 6.04
+          point_value: 42000.0
+          currency: "USD"
+
+      Equity:
+        - ric: "ESc2"
+          name: "S&P 500"
+          tick_size: 0.25
+          slippage_ticks: 1.0
+          commission_usd: 5.50
+          point_value: 50.0
+          currency: "USD"
+        - ric: "NQc2"
+          name: "Nasdaq 100" # not in paper Table A1; CME E-mini spec + ES commission
+          tick_size: 0.25
+          slippage_ticks: 2.0
+          commission_usd: 5.50
+          point_value: 20.0
+          currency: "USD"
+        - ric: "FDXc2"
+          name: "DAX"
+          tick_size: 1.0
+          slippage_ticks: 2.0
+          commission_usd: 5.42
+          point_value: 25.0
+          currency: "EUR"
+        - ric: "FFIc2"
+          name: "FTSE 100"
+          tick_size: 0.50
+          slippage_ticks: 2.0
+          commission_usd: 4.24
+          point_value: 10.0
+          currency: "GBP"
+
+      Metal:
+        - ric: "GCc2"
+          name: "Gold"
+          tick_size: 0.10
+          slippage_ticks: 2.0
+          commission_usd: 6.14
+          point_value: 100.0
+          currency: "USD"
+        - ric: "SIc2"
+          name: "Silver"
+          tick_size: 0.005
+          slippage_ticks: 2.0
+          commission_usd: 6.14
+          point_value: 5000.0
+          currency: "USD"
+        - ric: "HGc2"
+          name: "Copper"
+          tick_size: 0.0005
+          slippage_ticks: 4.0
+          commission_usd: 6.14
+          point_value: 25000.0
+          currency: "USD"
+# c1 - Front-month, c2 - Second-month
