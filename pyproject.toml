@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quant-seasonality-strategy"
+version = "0.1.0"
+description = "Out-of-sample replication of Global Seasonality Factor Investing (arXiv:2611.15657) across 21 global futures markets."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+authors = [
+    { name = "Vladyslav Livandovskyi" },
+]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "pyarrow>=15.0",
+    "pyyaml>=6.0",
+    "matplotlib>=3.8",
+    "seaborn>=0.13",
+]
+
+[project.optional-dependencies]
+lseg = ["lseg-data>=2.0"]
+notebooks = ["jupyter>=1.0"]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
